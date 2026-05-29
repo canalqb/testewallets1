@@ -1,0 +1,174 @@
+# =========================================================
+# BTC Puzzle Brute Generator
+# ---------------------------------------------------------
+# Gera várias combinações da frase encontrada
+# Faz:
+#   texto -> SHA256 -> private key -> endereço BTC
+# Compara com alvo
+#
+# pip install ecdsa base58
+# =========================================================
+
+import hashlib
+import itertools
+import ecdsa
+import base58
+
+# =========================================================
+# CONFIG
+# =========================================================
+
+TARGET = "16eht5osxarvsX9rFBuNgey18N3TFxeE1P"
+
+WORDS = [
+    "CH3500",
+    "LOM8000",
+    "US3000JP60",
+    "012020072020",
+    "SCORPION",
+    "IT",
+]
+
+SEPARATORS = [
+    "",
+    " ",
+    "-",
+    "_",
+]
+
+# =========================================================
+# SHA256
+# =========================================================
+
+def sha256(data: str) -> bytes:
+    return hashlib.sha256(data.encode()).digest()
+
+# =========================================================
+# PRIVATE -> PUBLIC
+# =========================================================
+
+def private_to_public(private_key_bytes: bytes) -> bytes:
+
+    sk = ecdsa.SigningKey.from_string(
+        private_key_bytes,
+        curve=ecdsa.SECP256k1
+    )
+
+    vk = sk.verifying_key
+
+    return b"\x04" + vk.to_string()
+
+# =========================================================
+# PUBLIC -> BTC ADDRESS
+# =========================================================
+
+def public_to_address(public_key: bytes) -> str:
+
+    sha = hashlib.sha256(public_key).digest()
+
+    ripemd = hashlib.new("ripemd160")
+    ripemd.update(sha)
+
+    hashed_public = ripemd.digest()
+
+    versioned = b"\x00" + hashed_public
+
+    checksum = hashlib.sha256(
+        hashlib.sha256(versioned).digest()
+    ).digest()[:4]
+
+    binary_address = versioned + checksum
+
+    return base58.b58encode(binary_address).decode()
+
+# =========================================================
+# PRIVATE -> WIF
+# =========================================================
+
+def private_to_wif(private_key_bytes: bytes) -> str:
+
+    extended = b"\x80" + private_key_bytes
+
+    checksum = hashlib.sha256(
+        hashlib.sha256(extended).digest()
+    ).digest()[:4]
+
+    final = extended + checksum
+
+    return base58.b58encode(final).decode()
+
+# =========================================================
+# TESTA FRASE
+# =========================================================
+
+def test_phrase(phrase: str):
+
+    private_key = sha256(phrase)
+
+    public_key = private_to_public(private_key)
+
+    address = public_to_address(public_key)
+
+    print(f"TESTANDO: {phrase}")
+    print(f"ADDRESS : {address}")
+
+    if address == TARGET:
+
+        print("\n================================================")
+        print("MATCH ENCONTRADO!")
+        print("================================================")
+
+        print(f"PHRASE : {phrase}")
+        print(f"SHA256 : {private_key.hex()}")
+        print(f"WIF     : {private_to_wif(private_key)}")
+        print(f"ADDRESS : {address}")
+
+        with open("FOUND.txt", "w") as f:
+            f.write(f"PHRASE : {phrase}\n")
+            f.write(f"SHA256 : {private_key.hex()}\n")
+            f.write(f"WIF     : {private_to_wif(private_key)}\n")
+            f.write(f"ADDRESS : {address}\n")
+
+        exit()
+
+# =========================================================
+# GERA COMBINAÇÕES
+# =========================================================
+
+def generate_candidates():
+
+    # palavra única
+    for word in WORDS:
+        yield word
+
+    # combinações
+    for r in range(2, len(WORDS) + 1):
+
+        for combo in itertools.permutations(WORDS, r):
+
+            for sep in SEPARATORS:
+
+                yield sep.join(combo)
+
+# =========================================================
+# MAIN
+# =========================================================
+
+if __name__ == "__main__":
+
+    tested = 0
+
+    for candidate in generate_candidates():
+
+        tested += 1
+
+        try:
+            test_phrase(candidate)
+
+        except Exception as e:
+            print("ERRO:", e)
+
+        if tested % 1000 == 0:
+            print(f"\n{tested} combinações testadas...\n")
+
+    print("\nFim.")

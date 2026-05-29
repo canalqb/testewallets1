@@ -1,0 +1,12 @@
+Chave Privada: 0x49f6d4c9e0c1f57d47
+p2pkh:KwDiBf89QgGbjEhKnhXJ... -> 17W5ZBJzmfXdC9mMNeWCSrFAst9cNNpDWY 0
+p2wpkh-p2sh:KwDiBf89QgGbjEhKnhXJ... -> 3FVJx1X9FptKpfG9rtQzjxpwKNJnLaivJp 0
+p2wpkh:KwDiBf89QgGbjEhKnhXJ... -> bc1qgagfaf6hucg7yzqwxrzel8h5kztfpl5vtvnphw 0
+--------------------------------------------------------------------------------
+
+Chave Privada: 0x499d1a6348c38c1c76
+p2pkh:KwDiBf89QgGbjEhKnhXJ... -> 12swfafLcXjNATRwhDzkfaaoa6YHJLJN2J 0
+p2wpkh-p2sh:KwDiBf89QgGbjEhKnhXJ... -> 3DA6MsZ96XsyvHy96Dt8VRDJPh7hjm4Lbh 0
+p2wpkh:KwDiBf89QgGbjEhKnhXJ... -> bc1qzjdgukja0v5jf7c9lmplslzuarl6nr36kfd32v 0
+--------------------------------------------------------------------------------
+
